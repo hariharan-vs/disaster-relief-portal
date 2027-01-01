@@ -20,6 +20,19 @@ Real-time, mobile-first web app where citizens report emergencies during floods 
 - **Emergency Intake Form (`/report`)**: text description (English, Tamil, Tanglish), Web Speech API voice dictation (`en-IN` / `ta-IN` with offline/unsupported fallback), client-side compressed photo upload (strips EXIF GPS), GPS + manual Leaflet pin drop, optional private phone number.
 - **No-Account Tracking (`/track`)**: lookup by `DR-XXXXXX` tracking code with status stepper (`Reported` → `Dispatched` → `Resolved`) and local recent-reports history.
 - **Live Command Map (`/`)**: colour-coded clustered live pins, filters (priority, category, status, verification, search), and priority-ranked list backed by Supabase Realtime.
+- **Responder & Coordinator Console (`/admin`)**: Supabase Auth login (`volunteer` / `coordinator` roles from `public.user_roles`). Volunteers update status (`Reported` → `Dispatched` → `Resolved`) and view exact coordinates, private phone numbers, and signed photo URLs. Coordinators can also verify/unverify, flag/clear review, override priority and categories, and inspect the audit log.
+
+## Accessing `/admin` (Volunteer / Coordinator Login)
+
+1. In Supabase Dashboard → **Authentication → Users**, click **Add user** (email + password, auto-confirm).
+2. Copy the user's UUID and run this in **SQL Editor**:
+   ```sql
+   INSERT INTO public.user_roles (user_id, role)
+   VALUES ('YOUR_USER_UUID', 'coordinator')
+   ON CONFLICT (user_id) DO UPDATE SET role = EXCLUDED.role;
+   ```
+   Use `'volunteer'` instead of `'coordinator'` for status-update-only accounts.
+3. Open `https://hariharan-vs.github.io/disaster-relief-portal/admin` and sign in.
 - **Privacy & Security**:
   - Public map/API (`incidents_public`) exposes only ~400 m snapped coordinates and phone-redacted summaries.
   - Exact coordinates, phone numbers, and uploaded photos (`incident-photos` private bucket) live behind role-checked RLS (`reports_private`, `incidents_private`).

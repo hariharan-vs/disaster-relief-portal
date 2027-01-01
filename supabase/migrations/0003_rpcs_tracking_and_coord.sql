@@ -232,7 +232,7 @@ DECLARE
   v_role text := public.current_app_role();
   v_prev text;
 BEGIN
-  IF v_role NOT IN ('volunteer', 'coordinator') THEN
+  IF auth.uid() IS NULL OR v_role IS NULL OR v_role NOT IN ('volunteer', 'coordinator') THEN
     RAISE EXCEPTION 'Unauthorized: responder role required';
   END IF;
 

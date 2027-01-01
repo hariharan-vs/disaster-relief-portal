@@ -4,6 +4,52 @@ export type IncidentStatus = 'reported' | 'dispatched' | 'resolved';
 export type TriageStatus = 'pending' | 'completed' | 'needs_review' | 'ai_failed';
 export type LanguageHint = 'en' | 'ta' | 'tanglish' | 'mixed';
 export type VerificationFilter = 'all' | 'verified' | 'unverified' | 'needs_review';
+export type AppRole = 'volunteer' | 'coordinator';
+
+export interface ResponderSession {
+  userId: string;
+  email: string;
+  role: AppRole | null;
+}
+
+export interface ResponderIncident extends PublicIncident {
+  exactLat: number | null;
+  exactLng: number | null;
+}
+
+export interface ResponderReport {
+  id: string;
+  trackingShortCode: string;
+  incidentId: string;
+  description: string;
+  languageHint: LanguageHint;
+  categories: Category[];
+  priority: Priority;
+  triageStatus: TriageStatus;
+  safetyOverride: boolean;
+  exactLat: number | null;
+  exactLng: number | null;
+  phone: string | null;
+  photoUrl: string | null;
+  createdAt: string;
+}
+
+export interface CoordinatorUpdateInput {
+  priority?: Priority;
+  isVerified?: boolean;
+  needsHumanReview?: boolean;
+  categories?: Category[];
+}
+
+export interface AuditLogEntry {
+  id: number;
+  actorRole: string | null;
+  action: string;
+  entityType: string;
+  entityId: string;
+  metadata: Record<string, unknown>;
+  createdAt: string;
+}
 
 export interface PublicIncident {
   id: string;

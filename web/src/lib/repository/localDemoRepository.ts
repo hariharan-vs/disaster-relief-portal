@@ -1,5 +1,11 @@
 import type {
+  AuditLogEntry,
+  CoordinatorUpdateInput,
+  IncidentStatus,
   PublicIncident,
+  ResponderIncident,
+  ResponderReport,
+  ResponderSession,
   SubmitReportPayload,
   SubmitReportResult,
   TrackedReport,
@@ -248,5 +254,44 @@ export class LocalDemoPortalRepository implements PortalRepository {
     return () => {
       this.listeners.delete(onChange);
     };
+  }
+
+  async getResponderSession(): Promise<ResponderSession | null> {
+    return null;
+  }
+
+  async signInResponder(): Promise<ResponderSession> {
+    throw new Error('Responder sign-in requires live Supabase credentials in web/.env.');
+  }
+
+  async signOutResponder(): Promise<void> {
+    // No-op in demo mode
+  }
+
+  onAuthChange(): () => void {
+    return () => {};
+  }
+
+  async listResponderIncidents(): Promise<ResponderIncident[]> {
+    return [];
+  }
+
+  async listIncidentReports(): Promise<ResponderReport[]> {
+    return [];
+  }
+
+  async updateIncidentStatus(_incidentId: string, _status: IncidentStatus): Promise<void> {
+    throw new Error('Status updates require live Supabase credentials in web/.env.');
+  }
+
+  async coordinatorUpdateIncident(
+    _incidentId: string,
+    _patch: CoordinatorUpdateInput,
+  ): Promise<void> {
+    throw new Error('Coordinator actions require live Supabase credentials in web/.env.');
+  }
+
+  async listAuditLog(): Promise<AuditLogEntry[]> {
+    return [];
   }
 }
