@@ -1,0 +1,183 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+@import "leaflet.markercluster/dist/MarkerCluster.css";
+@import "leaflet.markercluster/dist/MarkerCluster.Default.css";
+
+@layer base {
+  html {
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+      Roboto, "Noto Sans Tamil", "Latha", "Helvetica Neue", Arial, sans-serif;
+    color-scheme: light;
+  }
+
+  body {
+    margin: 0;
+    background-color: #f4f6f8;
+    color: #0f172a;
+    min-block-size: 100dvh;
+  }
+
+  input,
+  textarea,
+  select {
+    font: inherit;
+    font-size: max(1rem, 1em);
+  }
+
+  :where(a:any-link, button, input, textarea, select, summary):focus-visible {
+    outline: 3px solid #1d4ed8;
+    outline-offset: 2px;
+  }
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 2000;
+  padding: 0.75rem 1rem;
+  background: #0f172a;
+  color: #ffffff;
+  border-radius: 0.5rem;
+  font-weight: 600;
+}
+
+/* Deferred validation error feedback (:user-invalid) */
+.field-error {
+  display: none;
+}
+
+:is(:user-invalid, .user-invalid-fallback) {
+  border-color: #b91c1c !important;
+  background-color: #fef2f2 !important;
+}
+
+:is(:user-invalid, .user-invalid-fallback) + .field-error {
+  display: flex;
+}
+
+/* Custom Leaflet pin styling */
+.drp-pin-wrapper {
+  background: transparent;
+  border: 0;
+}
+
+.drp-pin {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 2.5px solid #ffffff;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.35);
+  transition: transform 0.15s ease;
+}
+
+.drp-pin:hover,
+.drp-pin--selected {
+  transform: scale(1.18);
+  outline: 3px solid #0f172a;
+  outline-offset: 2px;
+}
+
+.drp-pin--review {
+  border-style: dashed;
+  border-color: #f3e8ff;
+}
+
+.drp-pin--critical::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  border: 2px solid #dc2626;
+  opacity: 0.75;
+  animation: drp-pulse 1.8s ease-out infinite;
+}
+
+.drp-pin--resolved::after {
+  display: none;
+}
+
+@keyframes drp-pulse {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drp-pin--critical::after {
+    animation: none;
+    opacity: 0.45;
+  }
+  .drp-pin {
+    transition: none;
+  }
+}
+
+/* Cluster icons with strong contrast */
+.drp-cluster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  font-weight: 800;
+  font-size: 13px;
+  color: #ffffff;
+  border: 3px solid #ffffff;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.35);
+  font-variant-numeric: tabular-nums;
+}
+
+.drp-cluster--critical {
+  background-color: #dc2626;
+}
+
+.drp-cluster--high {
+  background-color: #ea580c;
+}
+
+.drp-cluster--moderate {
+  background-color: #1e40af;
+}
+
+.scrollable-region {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+
+/* Keep Leaflet controls below sticky headers & modals */
+.leaflet-container {
+  z-index: 1;
+  font: inherit;
+}
+
+@media (forced-colors: active) {
+  .drp-pin,
+  .drp-cluster {
+    border: 2px solid CanvasText;
+  }
+}
