@@ -73,12 +73,21 @@ export function AdminPage({ repo, onPublicDataChanged }: AdminPageProps) {
 
   useEffect(() => {
     let active = true;
-    void repo.getResponderSession().then((s) => {
-      if (active) {
-        setSession(s);
-        setAuthLoading(false);
-      }
-    });
+    void repo
+      .getResponderSession()
+      .then((s) => {
+        if (active) {
+          setSession(s);
+          setAuthLoading(false);
+        }
+      })
+      .catch((err) => {
+        console.error('Failed to restore responder session:', err);
+        if (active) {
+          setSession(null);
+          setAuthLoading(false);
+        }
+      });
     const unsub = repo.onAuthChange((s) => {
       if (active) {
         setSession(s);

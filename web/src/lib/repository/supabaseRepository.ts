@@ -100,6 +100,7 @@ export class SupabasePortalRepository implements PortalRepository {
   private readonly client: SupabaseClient;
   private readonly supabaseUrl: string;
   private readonly anonKey: string;
+  private channelSeq = 0;
 
   constructor(supabaseUrl: string, anonKey: string) {
     this.supabaseUrl = supabaseUrl.replace(/\/$/, '');
@@ -109,11 +110,14 @@ export class SupabasePortalRepository implements PortalRepository {
 
   private async resolveSession(user: User | null): Promise<ResponderSession | null> {
     if (!user) return null;
-    const { data } = await this.client
+    const { data, error } = await this.client
       .from('user_roles')
       .select('role')
       .eq('user_id', user.id)
       .maybeSingle();
+    if (error) {
+      console.error('Failed to look up user role:', error);
+    }
     const role = (data?.role as AppRole | undefined) ?? null;
     return {
       userId: user.id,
@@ -175,8 +179,10 @@ export class SupabasePortalRepository implements PortalRepository {
   }
 
   subscribeToIncidents(onChange: () => void): () => void {
+    // Unique channel name per subscriber prevents collision between App and AdminPage.
+    const channelName = `public-incidents-live-${++this.channelSeq}`;
     const channel = this.client
-      .channel('public-incidents-live')
+      .channel(channelName)
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'incidents' },
@@ -213,10 +219,24 @@ export class SupabasePortalRepository implements PortalRepository {
   }
 
   onAuthChange(cb: (session: ResponderSession | null) => void): () => void {
+    let cancelled = false;
     const { data } = this.client.auth.onAuthStateChange((_event, session) => {
-      void this.resolveSession(session?.user ?? null).then(cb);
+      const user = session?.user ?? null;
+      // Defer Supabase DB queries outside the auth callback to avoid JS v2 auth-lock deadlock.
+      window.setTimeout(() => {
+        if (cancelled) return;
+        void this.resolveSession(user)
+          .then((resolved) => {
+            if (!cancelled) cb(resolved);
+          })
+          .catch((err) => {
+            console.error('Auth state role resolution failed:', err);
+            if (!cancelled) cb(null);
+          });
+      }, 0);
     });
     return () => {
+      cancelled = true;
       data.subscription.unsubscribe();
     };
   }
